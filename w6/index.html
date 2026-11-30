@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>領域展開｜二選一咒術抉擇儀式</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 咒術風格明朝體與科技等寬字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            domain: {
+              bg: '#07070c',
+              card: '#10101a',
+              border: '#232338',
+              ao: '#00f0ff',      // 術式順轉・蒼
+              aka: '#ff1e56',     // 術式反轉・赫
+              murasaki: '#9d4edd' // 虛式・茈
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'cursed-glow': 'cursedGlow 2.5s ease-in-out infinite alternate',
+          },
+          keyframes: {
+            cursedGlow: {
+              '0%': { boxShadow: '0 0 12px rgba(0, 240, 255, 0.25), 0 0 24px rgba(157, 78, 221, 0.15)' },
+              '100%': { boxShadow: '0 0 20px rgba(255, 30, 86, 0.35), 0 0 36px rgba(157, 78, 221, 0.3)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #07070c;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 30, 86, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(157, 78, 221, 0.06) 0%, transparent 60%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .cursed-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    }
+
+    .glow-ao {
+      border-color: rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.18);
+    }
+    .glow-ao:hover {
+      border-color: #00f0ff;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.45);
+    }
+    .glow-aka {
+      border-color: rgba(255, 30, 86, 0.5);
+      box-shadow: 0 0 18px rgba(255, 30, 86, 0.18);
+    }
+    .glow-aka:hover {
+      border-color: #ff1e56;
+      box-shadow: 0 0 28px rgba(255, 30, 86, 0.45);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .seal-spin {
+      animation: spinSlow 12s linear infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #07070c; }
+    ::-webkit-scrollbar-thumb { background: #2d2d44; border-radius: 3px; }
+  </style>
+</head>
+<body class="cursed-grid font-sans antialiased selection:bg-purple-600 selection:text-white">
+
+  <!-- 頂部導覽列 & 右上角隱藏管理員彩蛋 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#07070c]/85 border-b border-white/10">
+    <div class="max-w-xl mx-auto px-4 h-16 flex items-center justify-between">
+      <button onclick="resetToCreateMode()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-full border border-purple-500/60 bg-purple-950/40 flex items-center justify-center relative overflow-hidden group-hover:border-cyan-400 transition-colors">
+          <span class="font-serif font-black text-lg text-transparent bg-clip-text bg-gradient-to-tr from-cyan-400 via-purple-400 to-rose-500">呪</span>
+        </div>
+        <div>
+          <h1 class="font-serif font-black text-base tracking-wider text-white leading-tight">
+            領域展開<span class="text-purple-400 mx-1">・</span>二選一
+          </h1>
+          <p class="text-[10px] font-mono tracking-widest text-slate-400 uppercase">DOMAIN EXPANSION POLL</p>
+        </div>
+      </button>
+
+      <!-- 右上角隱藏彩蛋：房主強制開票按鈕 -->
+      <div class="flex items-center gap-2">
+        <button id="secretAdminBtn" onclick="handleSecretEggClick()" title="呪力殘穢"
+          class="px-2.5 py-1 rounded border border-white/10 bg-white/[0.03] hover:bg-purple-950/40 hover:border-purple-500/50 transition-all flex items-center gap-1.5 text-xs font-mono text-slate-400 select-none">
+          <span class="w-2 h-2 rounded-full bg-purple-500 animate-ping"></span>
+          <span id="headerPollTag">特級呪物</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 全域讀取遮罩 -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 bg-[#07070c]/90 backdrop-blur-sm hidden flex-col items-center justify-center p-6">
+    <div class="relative w-24 h-24 flex items-center justify-center mb-5">
+      <div class="absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/60 seal-spin"></div>
+      <div class="absolute inset-2 rounded-full border-2 border-rose-500/60 animate-ping"></div>
+      <span class="font-serif font-black text-3xl text-white">呪</span>
+    </div>
+    <p id="loadingText" class="font-serif font-bold text-lg tracking-widest text-purple-300 animate-pulse">領域構築中...</p>
+    <p class="text-xs font-mono text-slate-500 mt-2">正在與高專雲端結界同步咒力數據</p>
+  </div>
+
+  <!-- 主容器 -->
+  <main class="max-w-xl mx-auto px-4 py-6 pb-20">
+
+    <!-- 視圖 1：建立投票 -->
+    <section id="createView" class="space-y-6">
+      <div class="text-center space-y-1.5 pt-2">
+        <div class="inline-block px-3 py-0.5 rounded-full border border-purple-500/40 bg-purple-950/30 text-purple-300 text-xs font-serif tracking-widest mb-1">
+          生得領域・術式構築
+        </div>
+        <h2 class="font-serif font-black text-2xl sm:text-3xl text-white tracking-wide">
+          發起二選一抉擇儀式
+        </h2>
+        <p class="text-xs text-slate-400">拍攝或上傳兩張 1:1 照片，設定結界時限，交由眾人裁決</p>
+      </div>
+
+      <div class="bg-[#10101a]/90 border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+        <div>
+          <label class="block font-serif font-bold text-sm text-purple-300 mb-1.5">
+            一、抉擇命題 <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" id="pollTitleInput" maxlength="50"
+            placeholder="例：今晚宵夜吃拉麵還是燒肉？ / 社團海報選哪張？"
+            class="w-full bg-[#07070c] border border-white/15 focus:border-purple-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="font-serif font-bold text-sm text-purple-300">
+              二、刻印雙方影像（自動裁切 1:1） <span class="text-rose-500">*</span>
+            </label>
+            <span class="text-[11px] font-mono text-slate-500">800x800px 壓縮</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:gap-4">
+            <!-- 選項 A -->
+            <div class="space-y-2">
+              <div onclick="document.getElementById('fileInputA').click()"
+                class="relative aspect-square rounded-2xl border-2 border-dashed border-cyan-500/40 bg-[#07070c] hover:border-cyan-400 cursor-pointer overflow-hidden flex flex-col items-center justify-center group transition-all glow-ao">
+                <img id="previewA" class="hidden w-full h-full object-cover" alt="選項 A 預覽" />
+                <div id="placeholderA" class="p-3 text-center space-y-2">
+                  <div class="w-11 h-11 mx-auto rounded-full bg-cyan-500/10 border border-cyan-400/40 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-cyan-300">術式・蒼 (A)</div>
+                  <div class="text-[11px] text-slate-500">點擊拍照或選圖</div>
+                </div>
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-400/50 text-[11px] font-serif font-bold text-cyan-300">
+                  蒼・A
+                </span>
+              </div>
+              <input type="file" id="fileInputA" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'A')" />
+            </div>
+
+            <!-- 選項 B -->
+            <div class="space-y-2">
+              <div onclick="document.getElementById('fileInputB').click()"
+                class="relative aspect-square rounded-2xl border-2 border-dashed border-rose-500/40 bg-[#07070c] hover:border-rose-400 cursor-pointer overflow-hidden flex flex-col items-center justify-center group transition-all glow-aka">
+                <img id="previewB" class="hidden w-full h-full object-cover" alt="選項 B 預覽" />
+                <div id="placeholderB" class="p-3 text-center space-y-2">
+                  <div class="w-11 h-11 mx-auto rounded-full bg-rose-500/10 border border-rose-400/40 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-rose-300">術式・赫 (B)</div>
+                  <div class="text-[11px] text-slate-500">點擊拍照或選圖</div>
+                </div>
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-950/90 border border-rose-400/50 text-[11px] font-serif font-bold text-rose-300">
+                  赫・B
+                </span>
+              </div>
+              <input type="file" id="fileInputB" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'B')" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="font-serif font-bold text-sm text-purple-300">
+              三、結界自動開票時間
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setQuickDeadline(5)" class="text-[11px] px-2 py-0.5 rounded bg-white/5 hover:bg-purple-500/20 text-slate-300 border border-white/10 transition">+5分</button>
+              <button type="button" onclick="setQuickDeadline(30)" class="text-[11px] px-2 py-0.5 rounded bg-white/5 hover:bg-purple-500/20 text-slate-300 border border-white/10 transition">+30分</button>
+              <button type="button" onclick="setQuickDeadline(60)" class="text-[11px] px-2 py-0.5 rounded bg-white/5 hover:bg-purple-500/20 text-slate-300 border border-white/10 transition">+1小時</button>
+            </div>
+          </div>
+          <input type="datetime-local" id="deadlineInput"
+            class="w-full bg-[#07070c] border border-white/15 focus:border-purple-500 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none transition-colors [color-scheme:dark]" />
+          <p class="text-[11px] text-slate-500 mt-1">※ 預設為 15 分鐘後自動解除領域並公布票數</p>
+        </div>
+
+        <button type="button" onclick="createPoll()"
+          class="w-full py-3.5 px-6 rounded-xl font-serif font-black text-base tracking-widest text-white bg-gradient-to-r from-cyan-600 via-purple-700 to-rose-600 hover:from-cyan-500 hover:via-purple-600 hover:to-rose-500 shadow-lg shadow-purple-900/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <span>展開領域・生成投票連結</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-[#10101a]/50 border border-white/5 rounded-xl p-3.5 flex items-center gap-2">
+        <input type="text" id="jumpPollIdInput" placeholder="已有咒物編號？輸入如 P173... 直接進入"
+          class="flex-1 bg-[#07070c] border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-600 focus:outline-none focus:border-purple-500" />
+        <button type="button" onclick="jumpToPollByInput()"
+          class="px-3 py-2 rounded-lg bg-white/10 hover:bg-purple-600/40 text-xs font-serif font-bold text-white transition">
+          進入領域
+        </button>
+      </div>
+    </section>
+
+    <!-- 視圖 2：建立成功 -->
+    <section id="shareView" class="hidden space-y-6">
+      <div class="bg-[#10101a] border border-purple-500/40 rounded-2xl p-6 text-center space-y-5 animate-cursed-glow">
+        <div class="w-16 h-16 mx-auto rounded-full bg-purple-950/80 border-2 border-purple-400 flex items-center justify-center">
+          <span class="font-serif font-black text-2xl text-purple-300">成</span>
+        </div>
+        <div class="space-y-1">
+          <h2 class="font-serif font-black text-2xl text-white">結界構築完成！</h2>
+          <p class="text-xs text-slate-400">將下方專屬網址傳送至群組，召喚術師進行投票</p>
+        </div>
+
+        <div class="inline-block px-3 py-1 rounded bg-white/5 border border-white/10 font-mono text-xs text-cyan-300">
+          咒物編號：<span id="createdPollIdDisplay" class="font-bold"></span>
+        </div>
+
+        <div class="space-y-2 text-left">
+          <label class="text-xs font-serif text-slate-400">專屬分享連結：</label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="shareUrlInput" readonly
+              class="flex-1 bg-[#07070c] border border-white/15 rounded-xl px-3 py-2.5 text-xs font-mono text-purple-300 focus:outline-none" />
+            <button onclick="copyShareUrl()" id="copyBtn"
+              class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-serif font-bold text-xs whitespace-nowrap transition">
+              複製連結
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <button onclick="enterCreatedPoll()"
+            class="flex-1 py-3 px-4 rounded-xl font-serif font-bold text-sm text-white bg-gradient-to-r from-cyan-600 to-purple-600 hover:opacity-95 transition">
+            立即進入投票領域 →
+          </button>
+          <button onclick="resetToCreateMode()"
+            class="py-3 px-4 rounded-xl font-serif font-bold text-sm text-slate-400 bg-white/5 hover:bg-white/10 transition">
+            建立下一個
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖 3：投票與開票結果 -->
+    <section id="voteView" class="hidden space-y-5">
+      <div class="bg-[#10101a]/95 border border-white/10 rounded-2xl p-4 sm:p-5 text-center space-y-3 relative overflow-hidden">
+        <div class="flex items-center justify-center gap-2">
+          <span id="pollStatusBadge" class="px-3 py-0.5 rounded-full text-xs font-serif font-bold tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+            領域展開中・接受投票
+          </span>
+        </div>
+
+        <h2 id="displayPollTitle" class="font-serif font-black text-xl sm:text-2xl text-white leading-snug">
+          載入命題中...
+        </h2>
+
+        <div id="countdownBox" class="pt-1">
+          <div class="text-[11px] font-serif text-slate-400 mb-1" id="countdownLabel">距離結界自動開票剩餘</div>
+          <div id="countdownTimer" class="font-mono font-extrabold text-2xl sm:text-3xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-rose-300">
+            --:--:--
+          </div>
+          <div id="deadlineText" class="text-[11px] font-mono text-slate-500 mt-1"></div>
+        </div>
+      </div>
+
+      <div id="resultBanner" class="hidden bg-gradient-to-r from-cyan-950/80 via-purple-950/90 to-rose-950/80 border border-purple-400/50 rounded-2xl p-4 text-center space-y-1 animate-cursed-glow">
+        <div class="text-xs font-serif tracking-widest text-purple-300">【 領域解除・最終裁決結果 】</div>
+        <div id="winnerAnnouncement" class="font-serif font-black text-xl sm:text-2xl text-white"></div>
+        <div id="totalVotesText" class="text-xs font-mono text-slate-300"></div>
+      </div>
+
+      <div class="relative grid grid-cols-2 gap-3 sm:gap-4">
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#07070c] border-2 border-purple-500 flex items-center justify-center shadow-lg shadow-purple-900/60">
+            <span class="font-serif font-black text-xs sm:text-sm text-transparent bg-clip-text bg-gradient-to-br from-cyan-400 to-rose-500">VS</span>
+          </div>
+        </div>
+
+        <!-- 選項 A -->
+        <div id="cardA" class="bg-[#10101a] border-2 border-cyan-500/40 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 glow-ao">
+          <div class="relative aspect-square bg-[#07070c] overflow-hidden">
+            <img id="voteImgA" src="" alt="選項 A" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-cyan-950/90 border border-cyan-400/60 font-serif font-black text-xs text-cyan-300 shadow">
+              蒼・A
+            </span>
+            <div id="crownA" class="hidden absolute inset-0 bg-cyan-500/20 backdrop-blur-[1px] flex items-center justify-center">
+              <span class="px-3 py-1 rounded-full bg-cyan-500 text-slate-950 font-serif font-black text-sm tracking-widest shadow-lg">
+                勝出・領域支配
+              </span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div id="statsA" class="hidden space-y-1.5">
+              <div class="flex items-baseline justify-between">
+                <span id="percentA" class="font-mono font-extrabold text-xl text-cyan-400">0%</span>
+                <span id="countA" class="font-mono text-xs text-slate-400">0 票</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="barA" class="h-full bg-gradient-to-r from-cyan-600 to-cyan-300 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <button id="btnVoteA" onclick="castVote('A')"
+              class="w-full py-2.5 px-3 rounded-xl font-serif font-bold text-sm tracking-wider bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/60 transition-all active:scale-95">
+              注入咒力・選 A
+            </button>
+          </div>
+        </div>
+
+        <!-- 選項 B -->
+        <div id="cardB" class="bg-[#10101a] border-2 border-rose-500/40 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 glow-aka">
+          <div class="relative aspect-square bg-[#07070c] overflow-hidden">
+            <img id="voteImgB" src="" alt="選項 B" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
+            <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-md bg-rose-950/90 border border-rose-400/60 font-serif font-black text-xs text-rose-300 shadow">
+              赫・B
+            </span>
+            <div id="crownB" class="hidden absolute inset-0 bg-rose-500/20 backdrop-blur-[1px] flex items-center justify-center">
+              <span class="px-3 py-1 rounded-full bg-rose-500 text-white font-serif font-black text-sm tracking-widest shadow-lg">
+                勝出・領域支配
+              </span>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div id="statsB" class="hidden space-y-1.5">
+              <div class="flex items-baseline justify-between">
+                <span id="percentB" class="font-mono font-extrabold text-xl text-rose-400">0%</span>
+                <span id="countB" class="font-mono text-xs text-slate-400">0 票</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="barB" class="h-full bg-gradient-to-r from-rose-600 to-rose-400 transition-all duration-700" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <button id="btnVoteB" onclick="castVote('B')"
+              class="w-full py-2.5 px-3 rounded-xl font-serif font-bold text-sm tracking-wider bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-400/60 transition-all active:scale-95">
+              注入咒力・選 B
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button onclick="refreshPollData()"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-serif text-slate-300 flex items-center justify-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          同步最新結界狀態
+        </button>
+        <button onclick="copyCurrentPollLink()"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-purple-950/50 hover:bg-purple-900/60 border border-purple-500/30 text-xs font-serif text-purple-200 flex items-center justify-center gap-1.5 transition">
+          分享此投票網址
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 隱藏彩蛋：房主強制開票確認視窗 -->
+  <div id="adminModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#12121e] border-2 border-purple-500/60 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-full bg-rose-500/15 border border-rose-500 flex items-center justify-center text-rose-400 font-serif font-black text-xl">
+        解
+      </div>
+      <h3 class="font-serif font-black text-lg text-white">發動「術式反轉・強制開票」？</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        此操作將立即鎖定當前結界，停止所有後續投票，並向所有人公開「蒼 (A)」與「赫 (B)」的最終票數！
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeAdminModal()"
+          class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-serif font-bold text-slate-300 transition">
+          取消
+        </button>
+        <button onclick="confirmRevealPoll()"
+          class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:opacity-90 text-xs font-serif font-black text-white shadow-lg transition">
+          立即強制開票
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-full bg-[#161625] border border-purple-500/60 text-white font-serif text-xs tracking-wider shadow-xl">
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbygb3q7Ok3zLcnPit47tfsZdhrPwPTggXU0rKx7hm9uEEJksxZB7D9Z93IBOJXY9ez2Nw/exec";
+
+    let base64ImageA = "";
+    let base64ImageB = "";
+    let currentPollId = "";
+    let currentPollData = null;
+    let countdownInterval = null;
+    let secretClickCount = 0;
+    let secretClickTimer = null;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setQuickDeadline(15);
+      const urlParams = new URLSearchParams(window.location.search);
+      const pollParam = urlParams.get("poll");
+      if (pollParam) {
+        loadPoll(pollParam.trim());
+      } else {
+        switchView("create");
+      }
+    });
+
+    function switchView(viewName) {
+      document.getElementById("createView").classList.add("hidden");
+      document.getElementById("shareView").classList.add("hidden");
+      document.getElementById("voteView").classList.add("hidden");
+      document.getElementById(viewName + "View").classList.remove("hidden");
+
+      const headerTag = document.getElementById("headerPollTag");
+      if (viewName === "vote" && currentPollId) {
+        headerTag.textContent = currentPollId;
+      } else {
+        headerTag.textContent = "特級呪物";
+      }
+    }
+
+    function setLoading(show, text = "領域構築中...") {
+      const overlay = document.getElementById("loadingOverlay");
+      document.getElementById("loadingText").textContent = text;
+      if (show) {
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+      } else {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-3");
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-3");
+      }, 2800);
+    }
+
+    function setQuickDeadline(minutesToAdd) {
+      const now = new Date(Date.now() + minutesToAdd * 60000);
+      const offset = now.getTimezoneOffset() * 60000;
+      const localISOTime = new Date(now - offset).toISOString().slice(0, 16);
+      document.getElementById("deadlineInput").value = localISOTime;
+    }
+
+    function handleImageUpload(event, choice) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const TARGET_SIZE = 800;
+          const canvas = document.createElement("canvas");
+          canvas.width = TARGET_SIZE;
+          canvas.height = TARGET_SIZE;
+          const ctx = canvas.getContext("2d");
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, TARGET_SIZE, TARGET_SIZE);
+          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.8);
+
+          if (choice === "A") {
+            base64ImageA = compressedBase64;
+            const preview = document.getElementById("previewA");
+            preview.src = compressedBase64;
+            preview.classList.remove("hidden");
+            document.getElementById("placeholderA").classList.add("hidden");
+          } else {
+            base64ImageB = compressedBase64;
+            const preview = document.getElementById("previewB");
+            preview.src = compressedBase64;
+            preview.classList.remove("hidden");
+            document.getElementById("placeholderB").classList.add("hidden");
+          }
+          showToast(`術式・${choice === 'A' ? '蒼' : '赫'} 影像刻印完成`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function createPoll() {
+      const title = document.getElementById("pollTitleInput").value.trim();
+      const deadlineVal = document.getElementById("deadlineInput").value;
+
+      if (!title) {
+        showToast("⚠️ 請先輸入抉擇命題！");
+        document.getElementById("pollTitleInput").focus();
+        return;
+      }
+      if (!base64ImageA || !base64ImageB) {
+        showToast("⚠️ 請完整拍攝或上傳 A、B 兩張照片！");
+        return;
+      }
+
+      const pollId = "P" + Date.now();
+      const deadlineISO = deadlineVal ? new Date(deadlineVal).toISOString() : "";
+
+      setLoading(true, "咒力傳輸中・封印影像至雲端...");
+
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "create",
+            pollId: pollId,
+            title: title,
+            imgA: base64ImageA,
+            imgB: base64ImageB,
+            deadline: deadlineISO
+          })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          currentPollId = pollId;
+          const baseUrl = window.location.href.split("?")[0];
+          const shareUrl = `${baseUrl}?poll=${pollId}`;
+
+          document.getElementById("createdPollIdDisplay").textContent = pollId;
+          document.getElementById("shareUrlInput").value = shareUrl;
+
+          try {
+            window.history.pushState({}, "", `?poll=${pollId}`);
+          } catch (err) {}
+
+          switchView("share");
+          showToast("✨ 領域展開成功！已生成專屬連結");
+        } else {
+          throw new Error(result.error || "建立失敗");
+        }
+      } catch (error) {
+        console.error(error);
+        alert("領域構築失敗，請檢查網路或 GAS 部署權限：" + error.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById("shareUrlInput");
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value).then(() => {
+        showToast("📋 已複製專屬領域網址！");
+      }).catch(() => {
+        document.execCommand("copy");
+        showToast("📋 已複製專屬領域網址！");
+      });
+    }
+
+    function copyCurrentPollLink() {
+      const baseUrl = window.location.href.split("?")[0];
+      const url = `${baseUrl}?poll=${currentPollId}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast("📋 已複製投票連結，快傳給朋友！");
+      });
+    }
+
+    function enterCreatedPoll() {
+      if (currentPollId) loadPoll(currentPollId);
+    }
+
+    function jumpToPollByInput() {
+      const val = document.getElementById("jumpPollIdInput").value.trim();
+      if (!val) {
+        showToast("請輸入投票編號（如 P173...）");
+        return;
+      }
+      loadPoll(val);
+    }
+
+    function resetToCreateMode() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      currentPollId = "";
+      currentPollData = null;
+      try {
+        window.history.pushState({}, "", window.location.pathname);
+      } catch (err) {}
+      switchView("create");
+    }
+
+    async function loadPoll(pollId, silent = false) {
+      currentPollId = pollId;
+      if (!silent) setLoading(true, "讀取特級呪物結界資料...");
+
+      try {
+        const response = await fetch(`${GAS_API_URL}?poll=${encodeURIComponent(pollId)}`);
+        const data = await response.json();
+
+        if (data.error) {
+          alert("找不到此投票領域：" + data.error);
+          resetToCreateMode();
+          return;
+        }
+
+        currentPollData = data;
+        renderVoteView(data);
+        switchView("vote");
+      } catch (error) {
+        console.error(error);
+        showToast("❌ 讀取失敗，請稍後重試");
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    }
+
+    function refreshPollData() {
+      if (currentPollId) {
+        showToast("🔄 正在同步最新結界數據...");
+        loadPoll(currentPollId, false);
+      }
+    }
+
+    function renderVoteView(data) {
+      document.getElementById("displayPollTitle").textContent = data.title;
+      document.getElementById("voteImgA").src = data.imgA;
+      document.getElementById("voteImgB").src = data.imgB;
+
+      const hasVotedChoice = localStorage.getItem(`voted_${data.id}`);
+      const now = new Date();
+      const deadlineDate = data.deadline ? new Date(data.deadline) : null;
+      const isExpired = deadlineDate && (now >= deadlineDate);
+      const isRevealed = (data.status === "revealed") || isExpired;
+
+      if (deadlineDate) {
+        document.getElementById("deadlineText").textContent =
+          "結界時限：" + deadlineDate.toLocaleString("zh-TW", { hour12: false });
+      } else {
+        document.getElementById("deadlineText").textContent = "結界時限：無限制（由房主手動開票）";
+      }
+
+      if (countdownInterval) clearInterval(countdownInterval);
+
+      if (isRevealed) {
+        showRevealedState(data);
+      } else {
+        showOpenState(data, hasVotedChoice, deadlineDate);
+      }
+    }
+
+    function showOpenState(data, hasVotedChoice, deadlineDate) {
+      const badge = document.getElementById("pollStatusBadge");
+      badge.textContent = "領域展開中・接受投票";
+      badge.className = "px-3 py-0.5 rounded-full text-xs font-serif font-bold tracking-widest bg-emerald-500/15 text-emerald-300 border border-emerald-500/40";
+
+      document.getElementById("resultBanner").classList.add("hidden");
+      document.getElementById("statsA").classList.add("hidden");
+      document.getElementById("statsB").classList.add("hidden");
+      document.getElementById("crownA").classList.add("hidden");
+      document.getElementById("crownB").classList.add("hidden");
+
+      const btnA = document.getElementById("btnVoteA");
+      const btnB = document.getElementById("btnVoteB");
+
+      if (hasVotedChoice) {
+        btnA.disabled = true;
+        btnB.disabled = true;
+        btnA.textContent = hasVotedChoice === "A" ? "✔ 已注入咒力 (A)" : "已鎖定抉擇";
+        btnB.textContent = hasVotedChoice === "B" ? "✔ 已注入咒力 (B)" : "已鎖定抉擇";
+        btnA.className = "w-full py-2.5 px-3 rounded-xl font-serif font-bold text-xs tracking-wider bg-white/5 text-slate-500 border border-white/10 cursor-not-allowed";
+        btnB.className = "w-full py-2.5 px-3 rounded-xl font-serif font-bold text-xs tracking-wider bg-white/5 text-slate-500 border border-white/10 cursor-not-allowed";
+      } else {
+        btnA.disabled = false;
+        btnB.disabled = false;
+        btnA.textContent = "注入咒力・選 A";
+        btnB.textContent = "注入咒力・選 B";
+        btnA.className = "w-full py-2.5 px-3 rounded-xl font-serif font-bold text-sm tracking-wider bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/60 transition-all active:scale-95";
+        btnB.className = "w-full py-2.5 px-3 rounded-xl font-serif font-bold text-sm tracking-wider bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-400/60 transition-all active:scale-95";
+      }
+
+      if (deadlineDate) {
+        const updateTimer = () => {
+          const diff = deadlineDate - new Date();
+          if (diff <= 0) {
+            clearInterval(countdownInterval);
+            document.getElementById("countdownTimer").textContent = "00:00:00";
+            loadPoll(currentPollId, true);
+            return;
+          }
+          const hrs = Math.floor(diff / 3600000);
+          const mins = Math.floor((diff % 3600000) / 60000);
+          const secs = Math.floor((diff % 60000) / 1000);
+          document.getElementById("countdownTimer").textContent =
+            `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        };
+        updateTimer();
+        countdownInterval = setInterval(updateTimer, 1000);
+      } else {
+        document.getElementById("countdownTimer").textContent = "∞ 持續展開";
+      }
+    }
+
+    function showRevealedState(data) {
+      const badge = document.getElementById("pollStatusBadge");
+      badge.textContent = "領域解除・開票完畢";
+      badge.className = "px-3 py-0.5 rounded-full text-xs font-serif font-bold tracking-widest bg-purple-500/20 text-purple-300 border border-purple-500/50";
+
+      document.getElementById("countdownLabel").textContent = "結界狀態";
+      document.getElementById("countdownTimer").textContent = "已閉幕開票";
+
+      const votesA = Number(data.votesA || 0);
+      const votesB = Number(data.votesB || 0);
+      const total = votesA + votesB;
+
+      const pctA = total === 0 ? 0 : Math.round((votesA / total) * 100);
+      const pctB = total === 0 ? 0 : Math.round((votesB / total) * 100);
+
+      document.getElementById("statsA").classList.remove("hidden");
+      document.getElementById("statsB").classList.remove("hidden");
+      document.getElementById("percentA").textContent = `${pctA}%`;
+      document.getElementById("countA").textContent = `${votesA} 票`;
+      document.getElementById("barA").style.width = `${pctA}%`;
+
+      document.getElementById("percentB").textContent = `${pctB}%`;
+      document.getElementById("countB").textContent = `${votesB} 票`;
+      document.getElementById("barB").style.width = `${pctB}%`;
+
+      const btnA = document.getElementById("btnVoteA");
+      const btnB = document.getElementById("btnVoteB");
+      btnA.disabled = true;
+      btnB.disabled = true;
+      btnA.textContent = "投票已結束";
+      btnB.textContent = "投票已結束";
+      btnA.className = "w-full py-2 rounded-xl font-serif font-bold text-xs bg-white/5 text-slate-500 border border-white/10 cursor-not-allowed";
+      btnB.className = "w-full py-2 rounded-xl font-serif font-bold text-xs bg-white/5 text-slate-500 border border-white/10 cursor-not-allowed";
+
+      const banner = document.getElementById("resultBanner");
+      const winnerText = document.getElementById("winnerAnnouncement");
+      banner.classList.remove("hidden");
+      document.getElementById("totalVotesText").textContent = `總計匯聚咒力：${total} 票`;
+
+      document.getElementById("crownA").classList.add("hidden");
+      document.getElementById("crownB").classList.add("hidden");
+
+      if (votesA > votesB) {
+        winnerText.innerHTML = `<span class="text-cyan-400">「術式・蒼 (A)」</span> 取得壓倒性勝利！`;
+        document.getElementById("crownA").classList.remove("hidden");
+      } else if (votesB > votesA) {
+        winnerText.innerHTML = `<span class="text-rose-400">「術式・赫 (B)」</span> 取得壓倒性勝利！`;
+        document.getElementById("crownB").classList.remove("hidden");
+      } else {
+        winnerText.innerHTML = `<span class="text-purple-300">「虛式・茈」</span> 雙方咒力完全均衡（平手）！`;
+      }
+    }
+
+    async function castVote(choice) {
+      if (!currentPollId) return;
+      if (localStorage.getItem(`voted_${currentPollId}`)) {
+        showToast("⚠️ 你已經在此領域注入過咒力了！");
+        return;
+      }
+
+      setLoading(true, `正在向「${choice === 'A' ? '蒼・A' : '赫・B'}」注入咒力...`);
+
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "vote",
+            pollId: currentPollId,
+            choice: choice
+          })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          localStorage.setItem(`voted_${currentPollId}`, choice);
+          showToast(`⚡ 咒力注入成功！你選擇了 ${choice}`);
+          await loadPoll(currentPollId, true);
+        } else {
+          showToast("⚠️ " + (result.error || "投票已截止"));
+          await loadPoll(currentPollId, true);
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("❌ 咒力傳送失敗，請重試");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function handleSecretEggClick() {
+      if (document.getElementById("voteView").classList.contains("hidden") || !currentPollId) {
+        showToast("👁️ 六眼感知中：進入投票領域後連點 3 次可發動強制開票");
+        return;
+      }
+
+      secretClickCount++;
+      clearTimeout(secretClickTimer);
+
+      if (secretClickCount >= 3) {
+        secretClickCount = 0;
+        document.getElementById("adminModal").classList.remove("hidden");
+        document.getElementById("adminModal").classList.add("flex");
+      } else {
+        showToast(`🔮 咒力共鳴 (${secretClickCount}/3)...`);
+        secretClickTimer = setTimeout(() => {
+          secretClickCount = 0;
+        }, 1500);
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+      document.getElementById("adminModal").classList.remove("flex");
+    }
+
+    async function confirmRevealPoll() {
+      closeAdminModal();
+      setLoading(true, "發動術式反轉・強制解除領域開票...");
+
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "reveal",
+            pollId: currentPollId
+          })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          showToast("💥 領域已強制解除！公布最終戰果");
+          await loadPoll(currentPollId, true);
+        } else {
+          showToast("❌ 開票失敗：" + (result.error || "未知錯誤"));
+        }
+      } catch (error) {
+        console.error(error);
+        showToast("❌ 網路連線異常");
+      } finally {
+        setLoading(false);
+      }
+    }
+  </script>
+</body>
+</html>
